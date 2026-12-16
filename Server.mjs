@@ -9,7 +9,11 @@ import sanitizeHtml from 'sanitize-html';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const legacyLibrary = join(root, '..', '01-WeChatBookshelf', 'Library');
-const library = existsSync(legacyLibrary) ? legacyLibrary : join(root, 'Library');
+const previousLibrary = join(root, '..', '02-WeChatBookshelf', 'Library');
+const ownLibrary = join(root, 'Library');
+const library = [ownLibrary, legacyLibrary, previousLibrary].find(folder => existsSync(folder)) || ownLibrary;
+const deletedArticles = join(library, 'DeletedArticles');
+const highlightColors = new Set(['yellow', 'green', 'red', 'blue', 'orange']);
 const port = 8788;
 const origin = 'http://127.0.0.1:' + port;
 const idPattern = /^[0-9a-f-]{36}$/;
@@ -202,34 +206,54 @@ function sendJson(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
-let importQueue = Promise.resolve();
+let mutationQueue = Promise.resolve();
+
+function mutate(operation) {
+  const result = mutationQueue.then(operation);
+  mutationQueue = result.catch(() => {});
+  return result;
+}
+
 createServer(async (request, response) => {
   response.setHeader('Content-Security-Policy', "default-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   response.setHeader('X-Content-Type-Options', 'nosniff');
   try {
     if (request.headers.host !== '127.0.0.1:' + port) return sendJson(response, 403, { error: '请使用本地地址打开。' });
     const path = new URL(request.url, origin).pathname;
+    if (request.method === 'DELETE') {
+      if (request.headers.origin !== origin) return sendJson(response, 403, { error: '请求来源无效。' });
+      const match = path.match(/^\/Api\/Articles\/([0-9a-f-]{36})$/);
+      if (match) {
+        const [, id] = match;
+        await mutate(async () => {
+          await mkdir(deletedArticles, { recursive: true });
+          await rename(join(library, id), join(deletedArticles, id));
+        });
+        return sendJson(response, 200, { id });
+      }
+    }
     if (request.method === 'POST' || request.method === 'PUT') {
       if (request.headers.origin !== origin || request.headers['content-type'] !== 'application/json') {
         return sendJson(response, 403, { error: '请求来源无效。' });
       }
       const body = JSON.parse((await limitedBytes(request, 2 * 1024 * 1024)).toString('utf8'));
       if (request.method === 'POST' && path === '/Api/Articles') {
-        const result = importQueue.then(() => importArticle(body));
-        importQueue = result.catch(() => {});
-        return sendJson(response, 200, await result);
+        return sendJson(response, 200, await mutate(() => importArticle(body)));
       }
       const id = path.split('/')[3];
       if (request.method === 'PUT' && idPattern.test(id) && path === '/Api/Articles/' + id + '/Annotations') {
         if (!Array.isArray(body) || body.length > 2000 || body.some(item =>
           !idPattern.test(item.id) || !Number.isSafeInteger(item.start) || !Number.isSafeInteger(item.end) ||
           item.start < 0 || item.end <= item.start || typeof item.quote !== 'string' || typeof item.note !== 'string' ||
-          item.quote.length > 20000 || item.note.length > 5000
+          item.quote.length > 20000 || item.note.length > 5000 ||
+          (item.color !== undefined && (item.kind !== 'highlight' || !highlightColors.has(item.color)))
         )) throw Error('高亮或备注数据无效。');
-        const article = await getArticle(id);
-        article.annotations = body;
-        await saveArticle(article);
-        return sendJson(response, 200, article.annotations);
+        await mutate(async () => {
+          const article = await getArticle(id);
+          article.annotations = body;
+          await saveArticle(article);
+        });
+        return sendJson(response, 200, body);
       }
     }
     if (request.method === 'GET') {

@@ -5,6 +5,9 @@ const notes = byId('Notes');
 const highlight = byId('Highlight');
 const addNote = byId('AddNote');
 const selectionMenu = byId('SelectionMenu');
+const listDialog = byId('ArticleListDialog');
+const highlightColors = { yellow: '黄色', green: '绿色', red: '红色', blue: '蓝色', orange: '橙色' };
+const removing = new Set();
 let menuSelection;
 let books = [];
 let article;
@@ -41,9 +44,14 @@ function create(tag, className, label) {
   return element;
 }
 
+function filterBooks(query) {
+  const normalized = query.trim().toLowerCase();
+  return books.filter(book => (book.title + ' ' + book.author).toLowerCase().includes(normalized));
+}
+
 function renderShelf() {
-  const query = byId('Search').value.trim().toLowerCase();
-  const matches = books.filter(book => (book.title + ' ' + book.author).toLowerCase().includes(query));
+  const query = byId('Search').value;
+  const matches = filterBooks(query);
   byId('Count').textContent = books.length + ' 篇';
   byId('Books').replaceChildren(...matches.map(book => {
     const button = create('button', 'Book');
@@ -53,6 +61,72 @@ function renderShelf() {
     return button;
   }));
   if (query && !matches.length) byId('Books').append(create('p', 'Muted', '没有找到相关文章'));
+  if (listDialog.open) renderArticleList();
+}
+
+function renderArticleList() {
+  const matches = filterBooks(byId('ListSearch').value);
+  byId('ListCount').textContent = matches.length + ' / ' + books.length + ' 篇';
+  const rows = matches.map(book => {
+    const row = create('li', 'ArticleRow');
+    const read = create('button', 'ArticleLink', book.title);
+    read.addEventListener('click', () => {
+      listDialog.close();
+      openBook(book.id);
+    });
+    const date = new Date(book.savedAt).toLocaleDateString('zh-CN');
+    const meta = create('div', 'Muted', [book.author, date].filter(Boolean).join(' · '));
+    const details = create('div', 'ArticleDetails');
+    details.append(read, meta);
+    const remove = create('button', 'Danger', '删除');
+    remove.disabled = removing.has(book.id);
+    remove.setAttribute('aria-label', '删除 ' + book.title);
+    remove.addEventListener('click', () => deleteBook(book));
+    row.append(details, remove);
+    return row;
+  });
+  if (!rows.length) rows.push(create('li', 'Muted', books.length ? '没有找到相关文章' : '书架还没有文章'));
+  byId('ArticleList').replaceChildren(...rows);
+}
+
+async function deleteBook(book) {
+  if (removing.has(book.id) || !confirm('将《' + book.title + '》及其图片、高亮和备注移出书架？')) return;
+  removing.add(book.id);
+  const status = byId('ListStatus');
+  status.hidden = true;
+  if (listDialog.open) renderArticleList();
+  try {
+    await api('/Api/Articles/' + book.id, 'DELETE');
+    books = books.filter(item => item.id !== book.id);
+    if (article?.id === book.id) {
+      openRequest++;
+      article = null;
+      selection = null;
+      closeSelectionMenu();
+      byId('Reader').hidden = true;
+      byId('Empty').hidden = false;
+      toggleNotes(false);
+      content.replaceChildren();
+      byId('NoteList').replaceChildren();
+      if (books.length) openBook(books[0].id);
+    }
+    if (listDialog.open) {
+      status.textContent = '文章已移出书架。';
+      status.hidden = false;
+    } else {
+      notify('文章已移出书架。');
+    }
+  } catch (error) {
+    if (listDialog.open) {
+      status.textContent = error.message;
+      status.hidden = false;
+    } else {
+      notify(error.message);
+    }
+  } finally {
+    removing.delete(book.id);
+    renderShelf();
+  }
 }
 
 function toggleNotes(visible) {
@@ -89,7 +163,7 @@ async function openBook(id) {
   const request = ++openRequest;
   try {
     const item = await api('/Api/Articles/' + id);
-    if (request === openRequest) showArticle(item);
+    if (request === openRequest && books.some(book => book.id === id)) showArticle(item);
   } catch (error) {
     notify(error.message);
   }
@@ -145,6 +219,7 @@ function renderArticle() {
         fragment.append(text.slice(previous, start));
         const mark = create('mark', '', text.slice(start, stop));
         mark.dataset.note = item.id;
+        mark.dataset.color = item.color || 'yellow';
         fragment.append(mark);
         previous = stop;
       }
@@ -195,6 +270,7 @@ function renderNotes() {
     const card = create('div', 'Note');
     card.dataset.note = item.id;
     const quote = create('button', 'Quote', item.quote);
+    if (item.kind === 'highlight') quote.dataset.color = item.color || 'yellow';
     quote.addEventListener('click', () => selectNote(item.id, 'mark'));
     const actions = create('div', 'NoteActions');
     let input;
@@ -273,7 +349,7 @@ function readSelection() {
   addNote.disabled = !selection;
 }
 
-async function addAnnotation(selected, kind) {
+async function addAnnotation(selected, kind, color) {
   if (!selected) return;
   const isNote = kind === 'note';
   if (!isNote && article.annotations.some(item =>
@@ -284,6 +360,7 @@ async function addAnnotation(selected, kind) {
   }
   const current = article;
   const item = { ...selected, id: crypto.randomUUID(), kind, note: '' };
+  if (!isNote) item.color = color;
   getSelection()?.removeAllRanges();
   const drafts = new Map([...notes.querySelectorAll('.Note textarea')].map(input => [
     input.closest('.Note').dataset.note, input.value,
@@ -300,37 +377,53 @@ async function addAnnotation(selected, kind) {
   }
 }
 
-for (const [button, kind] of [[highlight, 'highlight'], [addNote, 'note']]) {
-  button.addEventListener('mousedown', event => event.preventDefault());
-  button.addEventListener('click', () => addAnnotation(selection, kind));
-}
+highlight.addEventListener('mousedown', event => event.preventDefault());
+highlight.addEventListener('click', () => {
+  const bounds = highlight.getBoundingClientRect();
+  openSelectionMenu(bounds.left, bounds.bottom + 4, false);
+});
+addNote.addEventListener('mousedown', event => event.preventDefault());
+addNote.addEventListener('click', () => addAnnotation(selection, 'note'));
 
 function closeSelectionMenu() {
   selectionMenu.hidden = true;
   menuSelection = null;
 }
 
-content.addEventListener('contextmenu', event => {
+function openSelectionMenu(x, y, includeNote) {
   closeSelectionMenu();
+  if (!selection) return;
+  menuSelection = selection;
+  byId('MenuNote').hidden = !includeNote;
+  selectionMenu.hidden = false;
+  const margin = 8;
+  selectionMenu.style.left = Math.max(margin, Math.min(x, innerWidth - selectionMenu.offsetWidth - margin)) + 'px';
+  selectionMenu.style.top = Math.max(margin, Math.min(y, innerHeight - selectionMenu.offsetHeight - margin)) + 'px';
+}
+
+content.addEventListener('contextmenu', event => {
   readSelection();
   if (!selection) return;
   event.preventDefault();
-  menuSelection = selection;
-  selectionMenu.hidden = false;
-  const margin = 8;
-  selectionMenu.style.left = Math.max(margin, Math.min(event.clientX, innerWidth - selectionMenu.offsetWidth - margin)) + 'px';
-  selectionMenu.style.top = Math.max(margin, Math.min(event.clientY, innerHeight - selectionMenu.offsetHeight - margin)) + 'px';
+  openSelectionMenu(event.clientX, event.clientY, true);
 });
 
-for (const [id, kind] of [['MenuHighlight', 'highlight'], ['MenuNote', 'note']]) {
-  const button = byId(id);
+function bindSelectionAction(button, kind, color) {
   button.addEventListener('mousedown', event => event.preventDefault());
   button.addEventListener('click', () => {
     const selected = menuSelection;
     closeSelectionMenu();
-    addAnnotation(selected, kind);
+    addAnnotation(selected, kind, color);
   });
 }
+
+for (const [color, label] of Object.entries(highlightColors)) {
+  const button = create('button', 'ColorButton', label + '高亮');
+  button.dataset.color = color;
+  bindSelectionAction(button, 'highlight', color);
+  byId('HighlightColors').append(button);
+}
+bindSelectionAction(byId('MenuNote'), 'note');
 document.addEventListener('pointerdown', event => {
   if (!selectionMenu.contains(event.target)) closeSelectionMenu();
 });
@@ -343,6 +436,16 @@ window.addEventListener('scroll', closeSelectionMenu, true);
 document.addEventListener('selectionchange', readSelection);
 byId('ToggleNotes').addEventListener('click', () => toggleNotes(notes.hidden));
 byId('Search').addEventListener('input', renderShelf);
+byId('ListSearch').addEventListener('input', renderArticleList);
+byId('OpenArticleList').addEventListener('click', () => {
+  byId('ListStatus').hidden = true;
+  renderArticleList();
+  listDialog.showModal();
+});
+byId('CloseArticleList').addEventListener('click', () => listDialog.close());
+byId('DeleteCurrent').addEventListener('click', () => {
+  if (article) deleteBook(article);
+});
 byId('OpenImport').addEventListener('click', () => dialog.showModal());
 byId('EmptyImport').addEventListener('click', () => dialog.showModal());
 byId('CloseImport').addEventListener('click', () => dialog.close());

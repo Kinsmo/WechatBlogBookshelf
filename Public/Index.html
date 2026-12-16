@@ -8,7 +8,7 @@
 <script type="module" src="/App.js"></script>
 </head>
 <body>
-<header class="Top"><a class="Brand" href="/">公众号书架</a><button id="OpenImport" class="Primary">＋ 导入文章</button></header>
+<header class="Top"><a class="Brand" href="/">公众号书架</a><div class="TopActions"><button id="OpenArticleList">文章列表</button><button id="OpenImport" class="Primary">＋ 导入文章</button></div></header>
 <div class="Layout">
   <aside class="Shelf" aria-label="本地书架">
     <div class="ShelfTitle"><h2>我的书架</h2><span id="Count"></span></div>
@@ -18,7 +18,7 @@
   <main id="Main">
     <div id="Empty" class="Empty"><div class="BookIcon" aria-hidden="true">▤</div><h1>把想读的文章放进书架</h1><p>保存公众号文章，随时回看正文和读书笔记。</p><button id="EmptyImport" class="Primary">导入公众号文章</button></div>
     <div id="Reader" hidden>
-      <div class="ReaderHead"><a id="Source" target="_blank" rel="noopener noreferrer">查看原文 ↗</a><button id="ToggleNotes" aria-expanded="true">高亮与备注</button></div>
+      <div class="ReaderHead"><a id="Source" target="_blank" rel="noopener noreferrer">查看原文 ↗</a><div class="TopActions"><button id="ToggleNotes" aria-expanded="true">高亮与备注</button><button id="DeleteCurrent" class="Danger">删除文章</button></div></div>
       <h1 id="Title"></h1>
       <p id="Meta" class="Muted"></p>
       <div class="ReadingTools"><button id="Highlight" disabled>高亮</button><button id="AddNote" disabled>备注</button><span class="Muted">选中正文后，可用右键菜单或上方按钮添加高亮或备注。</span></div>
@@ -37,7 +37,18 @@
     <button id="SaveImport" class="Primary" type="submit">保存到本地</button>
   </form>
 </dialog>
-<div id="SelectionMenu" class="SelectionMenu" hidden><button id="MenuHighlight" type="button">高亮</button><button id="MenuNote" type="button">备注</button></div>
+<dialog id="ArticleListDialog" aria-labelledby="ArticleListTitle">
+  <div class="DialogHead"><h2 id="ArticleListTitle">文章列表</h2><button id="CloseArticleList" aria-label="关闭">×</button></div>
+  <label for="ListSearch">搜索标题或公众号</label>
+  <input id="ListSearch" type="search">
+  <p id="ListCount" class="Muted"></p>
+  <p id="ListStatus" class="Status" role="status" hidden></p>
+  <ul id="ArticleList"></ul>
+</dialog>
+<div id="SelectionMenu" class="SelectionMenu" hidden>
+  <div id="HighlightColors" class="HighlightColors" role="group" aria-label="高亮颜色"></div>
+  <button id="MenuNote" type="button">备注</button>
+</div>
 <p id="Status" class="Toast" role="status" hidden></p>
 </body>
 </html>
