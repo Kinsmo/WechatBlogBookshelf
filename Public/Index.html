@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公众号书架</title>
+<link rel="stylesheet" href="/Style.css">
+<script type="module" src="/App.js"></script>
+</head>
+<body>
+<header class="Top"><a class="Brand" href="/">公众号书架</a><button id="OpenImport" class="Primary">＋ 导入文章</button></header>
+<div class="Layout">
+  <aside class="Shelf" aria-label="本地书架">
+    <div class="ShelfTitle"><h2>我的书架</h2><span id="Count"></span></div>
+    <input id="Search" type="search" placeholder="搜索标题或公众号" aria-label="搜索书架">
+    <nav id="Books"></nav>
+  </aside>
+  <main id="Main">
+    <div id="Empty" class="Empty"><div class="BookIcon" aria-hidden="true">▤</div><h1>把想读的文章放进书架</h1><p>保存公众号文章，随时回看正文和读书笔记。</p><button id="EmptyImport" class="Primary">导入公众号文章</button></div>
+    <div id="Reader" hidden>
+      <div class="ReaderHead"><a id="Source" target="_blank" rel="noopener noreferrer">查看原文 ↗</a><button id="ToggleNotes" aria-expanded="true">高亮与备注</button></div>
+      <h1 id="Title"></h1>
+      <p id="Meta" class="Muted"></p>
+      <div class="ReadingTools"><button id="Highlight" disabled>高亮</button><button id="AddNote" disabled>备注</button><span class="Muted">选中正文后，可用右键菜单或上方按钮添加高亮或备注。</span></div>
+      <article id="Article"></article>
+    </div>
+  </main>
+  <aside id="Notes" class="Notes" aria-label="高亮与备注" hidden><h2>高亮与备注</h2><div id="NoteList"></div></aside>
+</div>
+<dialog id="ImportDialog">
+  <form id="ImportForm">
+    <div class="DialogHead"><h2>导入公众号文章</h2><button type="button" id="CloseImport" aria-label="关闭">×</button></div>
+    <label for="Url">文章链接</label>
+    <input id="Url" required type="url" placeholder="https://mp.weixin.qq.com/s/…" autocomplete="off">
+    <details id="Manual"><summary>手动粘贴正文</summary><label for="ManualTitle">文章标题</label><input id="ManualTitle" maxlength="200"><label for="ManualText">纯文本正文</label><textarea id="ManualText" rows="7"></textarea></details>
+    <p id="ImportStatus" class="Status" role="status"></p>
+    <button id="SaveImport" class="Primary" type="submit">保存到本地</button>
+  </form>
+</dialog>
+<div id="SelectionMenu" class="SelectionMenu" hidden><button id="MenuHighlight" type="button">高亮</button><button id="MenuNote" type="button">备注</button></div>
+<p id="Status" class="Toast" role="status" hidden></p>
+</body>
+</html>
+

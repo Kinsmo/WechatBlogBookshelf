@@ -1,0 +1,61 @@
+:root{color-scheme:light;--ink:#202c27;--muted:#64736b;--accent:#155943;--line:#dce4df;--paper:#fff;--back:#f5f7f4;font-family:"Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--back)}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);padding:.55rem .85rem;border-radius:8px;background:white;color:var(--accent)}
+button:disabled{cursor:default;opacity:.45}
+button:hover:not(:disabled){filter:brightness(.95)}
+a{color:var(--accent)}
+.Primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:600}
+.Top{display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,56px);background:white;border-bottom:1px solid var(--line)}
+.Brand{font-weight:750;font-size:1.2rem;text-decoration:none}
+.Layout{display:grid;grid-template-columns:minmax(205px,260px) minmax(0,1fr) minmax(220px,290px);max-width:1500px;margin:auto;min-height:calc(100vh - 72px)}
+.Shelf,.Notes{padding:25px 18px}
+.Shelf{border-right:1px solid var(--line)}
+.Notes{border-left:1px solid var(--line)}
+.Layout:has(.Notes[hidden]){grid-template-columns:minmax(205px,260px) minmax(0,1fr)}
+h2{font-size:1rem;margin:0 0 16px}
+.ShelfTitle,.ReaderHead,.DialogHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ShelfTitle span{color:var(--muted);font-size:.82rem;margin-bottom:16px}
+input,textarea{border:1px solid #bdcbc2;border-radius:8px;padding:.72rem;width:100%;color:var(--ink);background:white}
+#Books{display:grid;gap:8px;margin-top:14px}
+.Book{display:grid;gap:6px;text-align:left;overflow-wrap:anywhere;color:var(--ink);line-height:1.45}
+.Book[aria-current=true]{background:#e4f1e9;border-color:#9fbeac;color:var(--accent)}
+.Book small,.Muted{color:var(--muted);font-size:.85rem}
+main{background:var(--paper);min-width:0}
+.Empty{display:grid;justify-items:center;align-content:center;text-align:center;min-height:65vh;padding:24px}
+.Empty h1{margin:18px 0 0;font-size:clamp(1.5rem,3.5vw,2.4rem)}
+.Empty p{color:var(--muted);margin-bottom:25px}
+.BookIcon{background:#e4f1e9;color:var(--accent);font-size:2rem;border-radius:16px;padding:10px 18px}
+#Reader{max-width:880px;margin:auto;padding:30px clamp(18px,5vw,64px) 80px}
+#Title{font-size:clamp(1.55rem,3vw,2.4rem);line-height:1.35;margin-bottom:.5em;overflow-wrap:anywhere}
+.ReaderHead{font-size:.85rem}
+.ReadingTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-block:1px solid var(--line);margin:20px 0;padding:10px 0}
+article{line-height:1.9;overflow-wrap:anywhere;overflow-x:auto}
+article img{max-width:100%;height:auto}
+article figure{margin-inline:0}
+article pre{white-space:pre-wrap}
+article blockquote{margin-inline:0;border-left:3px solid var(--line);padding-left:1em}
+article td,article th{border:1px solid var(--line);padding:.35em}
+article table{border-collapse:collapse}
+mark{background:#ffe7a2;color:inherit;border-radius:2px}
+mark.Active{background:#ffcf67}
+.Note{background:white;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.Note.Active{border-color:var(--accent)}
+.Quote{border:0;border-left:3px solid #efc250;border-radius:0;text-align:left;display:block;width:100%;color:var(--ink);background:#fffbeb;overflow-wrap:anywhere}
+.Note textarea{margin:10px 0 6px;resize:vertical}
+.NoteActions{display:flex;flex-wrap:wrap;gap:8px}
+dialog{width:min(540px,calc(100% - 32px));border:1px solid var(--line);border-radius:15px;padding:24px;color:var(--ink)}
+dialog::backdrop{background:#13292077}
+.DialogHead h2{font-size:1.2rem;margin:0}
+label,summary{display:block;margin:14px 0 6px}
+summary{display:list-item;cursor:pointer;color:var(--accent)}
+.Status,.Toast{color:#974221;overflow-wrap:anywhere}
+.Toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:white;border:1px solid var(--line);border-radius:10px;padding:12px;max-width:90%;box-shadow:0 4px 25px #14241b20}
+@media(max-width:950px){.Layout,.Layout:has(.Notes[hidden]){grid-template-columns:190px minmax(0,1fr)}.Notes{grid-column:2;border-block-start:1px solid var(--line)}}
+@media(max-width:620px){.Layout,.Layout:has(.Notes[hidden]){display:block}.Shelf{border-right:0;border-bottom:1px solid var(--line);padding:13px 16px}.ShelfTitle{justify-content:flex-start}.ShelfTitle h2,.ShelfTitle span{margin-bottom:8px}#Books{display:flex;overflow:auto;margin-top:8px}.Book{min-width:155px;max-width:210px}.Empty{min-height:50vh}.Notes{border-left:0}}
+.SelectionMenu{position:fixed;z-index:10;min-width:124px;padding:5px;background:white;border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 24px #14241b28}
+.SelectionMenu button{display:block;width:100%;text-align:left;border:0}
+
+.HighlightEntry .NoteActions{margin-top:8px}
