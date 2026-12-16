@@ -3,11 +3,17 @@
 
 [简体中文](#简体中文) · [English](#english)
 
-![公众号书架截图，左侧是文章列表，中间是阅读区，右侧是高亮和备注 / Screenshot showing the article shelf, reader, highlights, and notes](Assets/BookshelfScreenshot.png)
-
 ## 简体中文
 
-WechatBlogCollect 是一个在电脑上运行的微信公众号文章书架。粘贴文章链接即可保存可读取的正文和图片。保存后可离线阅读，也可为原文片段添加高亮或备注。
+WechatBlogCollect 是一个在电脑上运行的微信公众号文章书架。
+
+- **本地永久收藏**：粘贴公众号文章链接，正文和可下载图片保存在自己的电脑里。保存完成后，离线也能打开。
+- **方便阅读**：在「阅读」Tab 查看正文，尽量保留原文的字体、字号和颜色。
+- **方便管理**：在独立的「文章列表」Tab 浏览、搜索、打开和删除文章，也可以备份整个书架。
+- **五色高亮**：选中文字后，用黄、绿、红、蓝、橙标记重点。
+- **随文评论**：通过独立的「备注」按钮为选中的段落写下想法，点击侧栏引用可跳回原文位置。
+
+![公众号书架截图，左侧是书架，中间是阅读区，右侧是高亮和备注 / Screenshot showing the bookshelf, reader, highlights, and notes](Assets/BookshelfScreenshot.png)
 
 ### 启动
 
@@ -41,7 +47,7 @@ npm start
 
 1. 点击「导入文章」，粘贴 `https://mp.weixin.qq.com/s/…` 形式的文章链接，然后保存到本地。
 2. 在正文里选中文字，通过右键菜单或阅读工具栏选择黄色、绿色、红色、蓝色或橙色高亮。选择「备注」会单独打开编辑框，写完后点击「保存备注」。
-3. 用顶部「文章列表」浏览和搜索已保存的文章。可以在列表或阅读页删除文章，也可以点击侧栏中的引用跳回正文。
+3. 切到顶部「文章列表」Tab 浏览和搜索已保存的文章。点击标题会切回「阅读」Tab。两个 Tab 都可以删除文章。
 
 微信未返回正文时，可在导入窗口展开「手动粘贴正文」并保存纯文本。图片保存取决于源站可访问性。音视频和互动组件不归档。
 
@@ -53,7 +59,13 @@ npm start
 
 ## English
 
-WechatBlogCollect is a local bookshelf for WeChat Official Account articles. Paste an article URL to save the available text and images, read them offline, and add highlights or notes to selected passages.
+WechatBlogCollect is a local bookshelf for WeChat Official Account articles.
+
+- **Permanent local collection** — Paste an article URL to save the available text and images to your computer for offline access.
+- **Easy reading** — Open the Reading tab to read archived articles with their available font styles, sizes, and colors.
+- **Easy management** — Browse, search, open, and delete articles in a dedicated Article List tab. Back up your entire bookshelf as a folder.
+- **Five highlight colors** — Mark passages in yellow, green, red, blue, or orange.
+- **Passage comments** — Leave a local comment using the separate Note button. Click its quote in the sidebar to jump back to the passage.
 
 ### Getting started
 
@@ -88,7 +100,7 @@ Report the project path, local URL, and how to stop it. Preserve existing Librar
 
 1. Click **Import article** (「导入文章」), paste a `https://mp.weixin.qq.com/s/…` URL, and save the article locally.
 2. Select a passage and choose a yellow, green, red, blue, or orange highlight from the context menu or reader toolbar. **Note** (「备注」) opens a separate editor. Click **Save note** (「保存备注」) to keep it.
-3. Open **Article list** (「文章列表」) to browse and search saved articles. Delete articles from the list or reader, and click a quoted passage in the sidebar to jump back to it.
+3. Switch to the **Article list** (「文章列表」) tab to browse and search saved articles. Clicking a title returns to the **Reading** (「阅读」) tab. You can delete articles from either tab.
 
 If WeChat does not return the article body, use **Paste text manually** (「手动粘贴正文」) in the import dialog. Image downloads depend on source availability. Video, audio, and interactive components are excluded from the archive.
 

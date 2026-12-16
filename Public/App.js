@@ -5,7 +5,8 @@ const notes = byId('Notes');
 const highlight = byId('Highlight');
 const addNote = byId('AddNote');
 const selectionMenu = byId('SelectionMenu');
-const listDialog = byId('ArticleListDialog');
+const articlesPanel = byId('ArticlesPanel');
+const tabs = [byId('ReadingTab'), byId('ArticlesTab')];
 const highlightColors = { yellow: '黄色', green: '绿色', red: '红色', blue: '蓝色', orange: '橙色' };
 const removing = new Set();
 let menuSelection;
@@ -49,6 +50,25 @@ function filterBooks(query) {
   return books.filter(book => (book.title + ' ' + book.author).toLowerCase().includes(normalized));
 }
 
+function showWorkspace() {
+  const showArticles = location.hash === '#Articles';
+  byId('ReadingPanel').hidden = showArticles;
+  articlesPanel.hidden = !showArticles;
+  tabs.forEach((tab, index) => {
+    const selected = index === Number(showArticles);
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  });
+  closeSelectionMenu();
+  if (showArticles) renderArticleList();
+}
+
+function switchToReading() {
+  location.hash = 'Reading';
+  showWorkspace();
+  tabs[0].focus();
+}
+
 function renderShelf() {
   const query = byId('Search').value;
   const matches = filterBooks(query);
@@ -61,7 +81,7 @@ function renderShelf() {
     return button;
   }));
   if (query && !matches.length) byId('Books').append(create('p', 'Muted', '没有找到相关文章'));
-  if (listDialog.open) renderArticleList();
+  if (!articlesPanel.hidden) renderArticleList();
 }
 
 function renderArticleList() {
@@ -71,7 +91,7 @@ function renderArticleList() {
     const row = create('li', 'ArticleRow');
     const read = create('button', 'ArticleLink', book.title);
     read.addEventListener('click', () => {
-      listDialog.close();
+      switchToReading();
       openBook(book.id);
     });
     const date = new Date(book.savedAt).toLocaleDateString('zh-CN');
@@ -94,7 +114,7 @@ async function deleteBook(book) {
   removing.add(book.id);
   const status = byId('ListStatus');
   status.hidden = true;
-  if (listDialog.open) renderArticleList();
+  if (!articlesPanel.hidden) renderArticleList();
   try {
     await api('/Api/Articles/' + book.id, 'DELETE');
     books = books.filter(item => item.id !== book.id);
@@ -110,14 +130,14 @@ async function deleteBook(book) {
       byId('NoteList').replaceChildren();
       if (books.length) openBook(books[0].id);
     }
-    if (listDialog.open) {
+    if (!articlesPanel.hidden) {
       status.textContent = '文章已移出书架。';
       status.hidden = false;
     } else {
       notify('文章已移出书架。');
     }
   } catch (error) {
-    if (listDialog.open) {
+    if (!articlesPanel.hidden) {
       status.textContent = error.message;
       status.hidden = false;
     } else {
@@ -437,12 +457,20 @@ document.addEventListener('selectionchange', readSelection);
 byId('ToggleNotes').addEventListener('click', () => toggleNotes(notes.hidden));
 byId('Search').addEventListener('input', renderShelf);
 byId('ListSearch').addEventListener('input', renderArticleList);
-byId('OpenArticleList').addEventListener('click', () => {
-  byId('ListStatus').hidden = true;
-  renderArticleList();
-  listDialog.showModal();
+window.addEventListener('hashchange', showWorkspace);
+tabs.forEach((tab, index) => {
+  tab.addEventListener('keydown', event => {
+    let target;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') target = tabs[1 - index];
+    if (event.key === 'Home') target = tabs[0];
+    if (event.key === 'End') target = tabs[1];
+    if (!target) return;
+    event.preventDefault();
+    target.click();
+    target.focus();
+  });
 });
-byId('CloseArticleList').addEventListener('click', () => listDialog.close());
+showWorkspace();
 byId('DeleteCurrent').addEventListener('click', () => {
   if (article) deleteBook(article);
 });
@@ -471,6 +499,7 @@ byId('ImportForm').addEventListener('submit', async event => {
     byId('Manual').open = false;
     status.textContent = '';
     showArticle(item);
+    switchToReading();
     notify('文章已保存在本地');
   } catch (error) {
     status.textContent = error.message;

@@ -8,8 +8,17 @@
 <script type="module" src="/App.js"></script>
 </head>
 <body>
-<header class="Top"><a class="Brand" href="/">公众号书架</a><div class="TopActions"><button id="OpenArticleList">文章列表</button><button id="OpenImport" class="Primary">＋ 导入文章</button></div></header>
-<div class="Layout">
+<header class="Top">
+  <a class="Brand" href="/">公众号书架</a>
+  <div class="TopActions">
+    <nav class="WorkspaceTabs" role="tablist" aria-label="书架视图">
+      <a id="ReadingTab" href="#Reading" role="tab" aria-controls="ReadingPanel" aria-selected="true">阅读</a>
+      <a id="ArticlesTab" href="#Articles" role="tab" aria-controls="ArticlesPanel" aria-selected="false" tabindex="-1">文章列表</a>
+    </nav>
+    <button id="OpenImport" class="Primary">＋ 导入文章</button>
+  </div>
+</header>
+<div id="ReadingPanel" class="Layout" role="tabpanel" aria-labelledby="ReadingTab">
   <aside class="Shelf" aria-label="本地书架">
     <div class="ShelfTitle"><h2>我的书架</h2><span id="Count"></span></div>
     <input id="Search" type="search" placeholder="搜索标题或公众号" aria-label="搜索书架">
@@ -27,6 +36,16 @@
   </main>
   <aside id="Notes" class="Notes" aria-label="高亮与备注" hidden><h2>高亮与备注</h2><div id="NoteList"></div></aside>
 </div>
+<main id="ArticlesPanel" class="ArticlesPanel" role="tabpanel" aria-labelledby="ArticlesTab" hidden>
+  <div class="ArticlesHeading">
+    <h1>文章列表</h1>
+    <p id="ListCount" class="Muted"></p>
+  </div>
+  <label class="ListSearchLabel" for="ListSearch">搜索标题或公众号</label>
+  <input id="ListSearch" type="search" placeholder="搜索标题或公众号">
+  <p id="ListStatus" class="Status" role="status" hidden></p>
+  <ul id="ArticleList"></ul>
+</main>
 <dialog id="ImportDialog">
   <form id="ImportForm">
     <div class="DialogHead"><h2>导入公众号文章</h2><button type="button" id="CloseImport" aria-label="关闭">×</button></div>
@@ -36,14 +55,6 @@
     <p id="ImportStatus" class="Status" role="status"></p>
     <button id="SaveImport" class="Primary" type="submit">保存到本地</button>
   </form>
-</dialog>
-<dialog id="ArticleListDialog" aria-labelledby="ArticleListTitle">
-  <div class="DialogHead"><h2 id="ArticleListTitle">文章列表</h2><button id="CloseArticleList" aria-label="关闭">×</button></div>
-  <label for="ListSearch">搜索标题或公众号</label>
-  <input id="ListSearch" type="search">
-  <p id="ListCount" class="Muted"></p>
-  <p id="ListStatus" class="Status" role="status" hidden></p>
-  <ul id="ArticleList"></ul>
 </dialog>
 <div id="SelectionMenu" class="SelectionMenu" hidden>
   <div id="HighlightColors" class="HighlightColors" role="group" aria-label="高亮颜色"></div>

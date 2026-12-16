@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
 set "bookshelfUrl=http://127.0.0.1:8788"
-curl.exe --noproxy "*" --fail --silent --max-time 3 "%bookshelfUrl%/" | findstr /L /C:"ArticleListDialog" >nul
+curl.exe --noproxy "*" --fail --silent --max-time 3 "%bookshelfUrl%/" | findstr /L /C:"ArticlesPanel" >nul
 if not errorlevel 1 (
     start "" "%bookshelfUrl%/"
     exit /b 0
