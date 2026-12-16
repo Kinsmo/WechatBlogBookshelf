@@ -3,6 +3,8 @@
 
 [简体中文](#简体中文) · [English](#english)
 
+![公众号书架截图，左侧是文章列表，中间是阅读区，右侧是高亮和备注 / Screenshot showing the article shelf, reader, highlights, and notes](Assets/BookshelfScreenshot.png)
+
 ## 简体中文
 
 WechatBlogCollect 是一个在电脑上运行的微信公众号文章书架。粘贴文章链接即可保存可读取的正文和图片。保存后可离线阅读，也可为原文片段添加高亮或备注。
@@ -11,15 +13,29 @@ WechatBlogCollect 是一个在电脑上运行的微信公众号文章书架。�
 
 需要 Node.js 20.18.1 或更新版本。
 
-- Windows 上双击 `Start.cmd`。首次启动会安装依赖。
-- 也可以在项目目录执行以下命令。
+- **Windows**：双击 `Start.cmd`，首次启动会安装依赖。
+- **macOS**：在「终端」进入项目目录，运行下面的命令。以后启动只需运行 `npm start`。
 
 ```sh
 npm ci
-node Server.mjs
+npm start
 ```
 
-在浏览器中打开 [本地书架](http://127.0.0.1:8788/)。阅读期间请保持本地服务运行。
+在浏览器中打开 [本地书架](http://127.0.0.1:8788/)。阅读期间请保持终端运行，按 Ctrl+C 可停止服务。
+
+### 用 AI 助手安装
+
+将下面的指令复制给能运行本地终端命令的 AI 编程助手：
+
+```text
+请在这台电脑上安装并启动 WechatBlogCollect。
+仓库：https://github.com/Kinsmo/WechatBlogCollect
+先检查是否已有项目目录，以及 Node.js 是否达到 20.18.1。
+已有项目就进入该目录。否则克隆仓库，再进入 WechatBlogCollect 目录。
+如果缺少合适的 Node.js，先告诉我需要安装哪个版本。
+在项目目录运行 npm ci，再运行 npm start。
+告诉我项目位置、本地访问地址，以及如何停止服务。保留已有的 Library 数据。
+```
 
 ### 使用
 
@@ -43,15 +59,30 @@ WechatBlogCollect is a local bookshelf for WeChat Official Account articles. Pas
 
 Requires Node.js 20.18.1 or later.
 
-- On Windows, double-click `Start.cmd`. It installs dependencies on the first run.
-- Alternatively, run these commands from the project directory.
+- **Windows** — Double-click `Start.cmd`. It installs dependencies on the first run.
+- **macOS** — Open Terminal, go to the project directory, and run the commands below. On subsequent launches, run `npm start`.
 
 ```sh
 npm ci
-node Server.mjs
+npm start
 ```
 
-Open the [local bookshelf](http://127.0.0.1:8788/) in your browser. Keep the local server running while reading.
+Open the [local bookshelf](http://127.0.0.1:8788/) in your browser. Keep Terminal open while reading. Press Ctrl+C to stop the server.
+
+### Install with an AI assistant
+
+Copy this prompt into a coding assistant that can run commands on your computer:
+
+```text
+Install and start WechatBlogCollect on this computer.
+Repository: https://github.com/Kinsmo/WechatBlogCollect
+Check for an existing checkout and confirm that Node.js is at least 20.18.1.
+Use the existing checkout if present. Otherwise, clone the repository and
+enter the WechatBlogCollect directory.
+If Node.js is missing or too old, tell me which version I need to install.
+Run npm ci and then npm start from the project directory.
+Report the project path, local URL, and how to stop it. Preserve existing Library data.
+```
 
 ### Using the bookshelf
 
