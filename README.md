@@ -1,5 +1,5 @@
-# 微信公众号文章本地收藏夹
-# WechatBlogCollect
+# 公众号书架
+# WechatBlogBookshelf
 
 [简体中文](#简体中文) · [English](#english)
 
