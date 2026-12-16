@@ -1,11 +1,12 @@
-# 公众号书架
 # WechatBlogBookshelf
+
+公众号书架
 
 [简体中文](#简体中文) · [English](#english)
 
 ## 简体中文
 
-WechatBlogCollect 是一个在电脑上运行的微信公众号文章书架。
+WechatBlogBookshelf 是一个在电脑上运行的微信公众号文章书架。
 
 - **本地永久收藏**：粘贴公众号文章链接，正文和可下载图片保存在自己的电脑里。保存完成后，离线也能打开。
 - **方便阅读**：在「阅读」Tab 查看正文，尽量保留原文的字体、字号和颜色。
@@ -34,10 +35,10 @@ npm start
 将下面的指令复制给能运行本地终端命令的 AI 编程助手：
 
 ```text
-请在这台电脑上安装并启动 WechatBlogCollect。
-仓库：https://github.com/Kinsmo/WechatBlogCollect
+请在这台电脑上安装并启动 WechatBlogBookshelf。
+仓库：https://github.com/Kinsmo/WechatBlogBookshelf
 先检查是否已有项目目录，以及 Node.js 是否达到 20.18.1。
-已有项目就进入该目录。否则克隆仓库，再进入 WechatBlogCollect 目录。
+已有项目就进入该目录。否则克隆仓库，再进入 WechatBlogBookshelf 目录。
 如果缺少合适的 Node.js，先告诉我需要安装哪个版本。
 在项目目录运行 npm ci，再运行 npm start。
 告诉我项目位置、本地访问地址，以及如何停止服务。保留已有的 Library 数据。
@@ -59,7 +60,7 @@ npm start
 
 ## English
 
-WechatBlogCollect is a local bookshelf for WeChat Official Account articles.
+WechatBlogBookshelf is a local bookshelf for WeChat Official Account articles.
 
 - **Permanent local collection** — Paste an article URL to save the available text and images to your computer for offline access.
 - **Easy reading** — Open the Reading tab to read archived articles with their available font styles, sizes, and colors.
@@ -86,11 +87,11 @@ Open the [local bookshelf](http://127.0.0.1:8788/) in your browser. Keep Termina
 Copy this prompt into a coding assistant that can run commands on your computer:
 
 ```text
-Install and start WechatBlogCollect on this computer.
-Repository: https://github.com/Kinsmo/WechatBlogCollect
+Install and start WechatBlogBookshelf on this computer.
+Repository: https://github.com/Kinsmo/WechatBlogBookshelf
 Check for an existing checkout and confirm that Node.js is at least 20.18.1.
 Use the existing checkout if present. Otherwise, clone the repository and
-enter the WechatBlogCollect directory.
+enter the WechatBlogBookshelf directory.
 If Node.js is missing or too old, tell me which version I need to install.
 Run npm ci and then npm start from the project directory.
 Report the project path, local URL, and how to stop it. Preserve existing Library data.
