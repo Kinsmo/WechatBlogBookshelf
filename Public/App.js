@@ -95,8 +95,34 @@ async function openBook(id) {
   }
 }
 
+function compactBlankLines(parent) {
+  const blankText = /^[\s\u200b\u200c\u200d\ufeff]*$/u;
+  const blockTags = 'p,div,section,article,blockquote,header,footer,h1,h2,h3,h4,h5,h6';
+  let breaks = 0;
+  let blankBlocks = 0;
+  for (const child of parent.childNodes) {
+    if (child.nodeType === Node.TEXT_NODE && blankText.test(child.data)) continue;
+    if (child.nodeType === Node.COMMENT_NODE) continue;
+    if (child instanceof HTMLElement && child.matches('br')) {
+      breaks++;
+      if (breaks > (blankBlocks ? 1 : 2)) child.hidden = true;
+      continue;
+    }
+    if (child instanceof HTMLElement && child.matches(blockTags) &&
+        blankText.test(child.textContent) && !child.querySelector('img,hr')) {
+      blankBlocks++;
+      if (blankBlocks > 1 || breaks > 1) child.hidden = true;
+      continue;
+    }
+    breaks = 0;
+    blankBlocks = 0;
+    if (child instanceof HTMLElement && !child.matches('pre,code')) compactBlankLines(child);
+  }
+}
+
 function renderArticle() {
   content.innerHTML = article.html;
+  compactBlankLines(content);
   const annotations = article.annotations.filter(item => item.kind === 'highlight').sort((a, b) => a.start - b.start);
   if (!annotations.length) return;
   const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);

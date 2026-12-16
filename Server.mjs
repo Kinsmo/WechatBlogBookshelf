@@ -111,14 +111,37 @@ async function archiveImages($, content, url, id, folder) {
 }
 
 function safeHtml(html) {
+  const color = /^(?:#[0-9a-f]{3,8}|[a-z]+|(?:rgba?|hsla?)\([\d.,% /+-]+\))$/i;
+  const size = /^(?:\d+(?:\.\d+)?(?:px|pt|em|rem|%)|small|medium|large|smaller|larger|inherit)$/i;
   return sanitizeHtml(html, {
-    allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'figure', 'figcaption', 'details', 'summary', 'sup', 'sub'],
-    allowedAttributes: { a: ['href', 'target', 'rel'], img: ['src', 'alt', 'loading'], span: ['class'], td: ['rowspan', 'colspan'], th: ['rowspan', 'colspan'] },
+    allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'figure', 'figcaption', 'details', 'summary', 'sup', 'sub', 'font'],
+    allowedAttributes: { '*': ['style'], a: ['href', 'target', 'rel'], img: ['src', 'alt', 'loading'], span: ['class'], td: ['rowspan', 'colspan'], th: ['rowspan', 'colspan'] },
+    allowedStyles: {
+      '*': {
+        color: [color],
+        'background-color': [color],
+        'font-family': [/^[\p{L}\p{N}\s,'"_–-]+$/u],
+        'font-size': [size],
+        'font-weight': [/^(?:normal|bold|bolder|lighter|[1-9]00|inherit)$/i],
+        'font-style': [/^(?:normal|italic|oblique|inherit)$/i],
+        'text-align': [/^(?:left|right|center|justify|start|end|inherit)$/i],
+        'text-decoration': [/^(?:none|underline|overline|line-through)(?:\s+(?:underline|overline|line-through))*$/i],
+        'letter-spacing': [/^(?:normal|-?\d+(?:\.\d+)?(?:px|em|rem|pt))$/i],
+      },
+    },
     allowedSchemes: ['https', 'http'],
     allowProtocolRelative: false,
     transformTags: {
       a: sanitizeHtml.simpleTransform('a', { target: '_blank', rel: 'noopener noreferrer' }),
       img: sanitizeHtml.simpleTransform('img', { loading: 'lazy' }),
+      font: (tagName, attributes) => {
+        const declarations = [];
+        if (attributes.color && color.test(attributes.color)) declarations.push('color:' + attributes.color);
+        if (attributes.face) declarations.push('font-family:' + attributes.face.replace(/[^\p{L}\p{N}\s,'"_–-]/gu, ''));
+        if (/^[1-7]$/.test(attributes.size)) declarations.push('font-size:' + [10, 13, 16, 18, 24, 32, 48][Number(attributes.size) - 1] + 'px');
+        declarations.push(attributes.style || '');
+        return { tagName: 'span', attribs: { style: declarations.join(';') } };
+      },
     },
   });
 }
@@ -158,7 +181,7 @@ async function importArticle(input) {
     await mkdir(folder, { recursive: true });
     content.find('script,style,iframe,video,audio,source,svg,mpvoice,mpvideo').remove();
     missingImages = await archiveImages($, content, url, id, folder);
-    html = safeHtml(content.html() || '');
+    html = safeHtml($.html(content));
   }
 
   await mkdir(folder, { recursive: true });
@@ -181,7 +204,7 @@ function sendJson(response, status, value) {
 
 let importQueue = Promise.resolve();
 createServer(async (request, response) => {
-  response.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+  response.setHeader('Content-Security-Policy', "default-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   response.setHeader('X-Content-Type-Options', 'nosniff');
   try {
     if (request.headers.host !== '127.0.0.1:' + port) return sendJson(response, 403, { error: '请使用本地地址打开。' });

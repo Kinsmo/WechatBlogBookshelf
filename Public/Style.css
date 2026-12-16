@@ -33,6 +33,7 @@ main{background:var(--paper);min-width:0}
 .ReaderHead{font-size:.85rem}
 .ReadingTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-block:1px solid var(--line);margin:20px 0;padding:10px 0}
 article{line-height:1.9;overflow-wrap:anywhere;overflow-x:auto}
+article p{margin-block:.65em}
 article img{max-width:100%;height:auto}
 article figure{margin-inline:0}
 article pre{white-space:pre-wrap}

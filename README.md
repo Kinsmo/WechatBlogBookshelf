@@ -28,6 +28,8 @@ node Server.mjs
 
 微信未返回正文时，可在导入窗口展开「手动粘贴正文」并保存纯文本。图片保存取决于源站可访问性。音视频和互动组件不归档。
 
+导入时尽量保留原文内嵌的字体、字号和颜色。阅读器会合并连续空行。旧版已经保存的文章也会压缩空行，原先未保存的样式无法从本地副本恢复。
+
 ### 数据与备份
 
 独立安装将正文、成功下载的图片、高亮和备注保存在项目的 `Library/` 文件夹。旧版用户如果保留了同级的 `01-WeChatBookshelf/Library/`，程序会继续使用该书架。备份或迁移时复制实际使用的整个 `Library/` 文件夹。该目录已从 Git 排除。
@@ -57,6 +59,8 @@ Open the [local bookshelf](http://127.0.0.1:8788/) in your browser. Keep the loc
 3. Search by article title or account name. Click a quoted passage in the sidebar to jump back to the article.
 
 If WeChat does not return the article body, use **Paste text manually** (「手动粘贴正文」) in the import dialog. Image downloads depend on source availability. Video, audio, and interactive components are excluded from the archive.
+
+New imports preserve supported inline fonts, text sizes, and colors. The reader collapses consecutive blank lines in both new and existing articles. Styles omitted by older versions cannot be recovered from the local copies.
 
 ### Storage and backups
 
